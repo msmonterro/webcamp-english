@@ -1,14 +1,17 @@
-@use 'base/variables' as v;
+// @use '../../base/variables' as v;
+// @use '../../base/mixins' as m;
 @use 'base/mixins' as m;
+@use 'base/variables' as v;
+
 
 .footer {
-    background-color: v.$azul;
+    background-color: v.$blue;
     margin-top: 5rem;
     padding-top: 3rem;
-    color: v.$blanco;
+    color: v.$white;
 
     &__grid {
-        @include m.contenedor;
+        @include m.container;
         @include m.tablet {
             @include m.grid(2, 3rem);
         }
@@ -16,10 +19,10 @@
 
     &__logo {
         @include m.logo;
-        @include m.texto-fluido(2rem, 4rem);
+        @include m.fluid-text(2rem, 4rem);
     }
 
-    &__texto {
+    &__text {
         line-height: 2;
         text-align: center;
         @include m.tablet {
@@ -28,7 +31,7 @@
     }
 
     &__copyright {
-        background-color: darken(v.$azul, 10);
+        background-color: darken(v.$blue, 10);
         margin: 3rem 0 0 0;
         padding: 2rem 0;
         text-align: center;

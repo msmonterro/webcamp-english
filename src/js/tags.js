@@ -1,55 +1,55 @@
 (function() {
 
-    const tagsInput = document.querySelector('#tags_input')
+    const tagsInput = document.querySelector('#tags_input');
 
     if(tagsInput) {
 
-        const tagsDiv = document.querySelector('#tags');
-        const tagsInputHidden = document.querySelector('[name="tags"]');
+        const tagsContainer = document.querySelector('#tags');
+        const hiddenTagsInput = document.querySelector('[name="tags"]');
 
         let tags = [];
 
-       // Recuperar del input oculto
-        if(tagsInputHidden.value !== '') {
-            tags = tagsInputHidden.value.split(',');
-            mostrarTags();
+        // Recover from hidden input
+        if(hiddenTagsInput.value !== '') {
+            tags = hiddenTagsInput.value.split(',');
+            renderTags();
         }
- 
-        // Escuchar los cambios en el input
-        tagsInput.addEventListener('keypress', guardarTag)
 
-        function guardarTag(e) {
-            if(e.keyCode === 44) {
-                if(e.target.value.trim() === '' || e.target.value < 1) { 
-                    return
+        // Listen for input changes
+        tagsInput.addEventListener('keypress', saveTag);
+
+        function saveTag(e) {
+            if(e.keyCode === 44) { // comma
+                if(e.target.value.trim() === '' || e.target.value.length < 1) { 
+                    return;
                 }
                 e.preventDefault();
                 tags = [...tags, e.target.value.trim()];
                 tagsInput.value = '';
-                mostrarTags();
+                renderTags();
             }
         }
 
-        function mostrarTags() {
-            tagsDiv.textContent = '';
+        function renderTags() {
+            tagsContainer.textContent = '';
             tags.forEach(tag => {
-                const etiqueta = document.createElement('LI');
-                etiqueta.classList.add('formulario__tag')
-                etiqueta.textContent = tag;
-                etiqueta.ondblclick = eliminarTag
-                tagsDiv.appendChild(etiqueta)
-            })
-            actualizarInputHidden();
+                const tagElement = document.createElement('LI');
+                tagElement.classList.add('form__tag');
+                tagElement.textContent = tag;
+                tagElement.ondblclick = removeTag;
+                tagsContainer.appendChild(tagElement);
+            });
+            updateHiddenInput();
         }   
 
-        function eliminarTag(e) {
-            e.target.remove()
-            tags = tags.filter(tag => tag !== e.target.textContent)
-            actualizarInputHidden();
+        function removeTag(e) {
+            e.target.remove();
+            tags = tags.filter(tag => tag !== e.target.textContent);
+            updateHiddenInput();
         }
 
-        function actualizarInputHidden() {
-           tagsInputHidden.value = tags.toString();
+        function updateHiddenInput() {
+            hiddenTagsInput.value = tags.toString();
         }
     }
 

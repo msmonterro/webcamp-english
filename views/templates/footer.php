@@ -1,33 +1,33 @@
 <footer class="footer">
     <div class="footer__grid">
-        <div class="footer__contenido">
+        <div class="footer__content">
             <h3 class="footer__logo">
                 &#60;WebCamp />
             </h3>
 
-            <p class="footer__texto">
-                WebCamp is a conference for developers of all levels, held both in-person and online.
+            <p class="footer__text">
+                WebCamp is a conference for developers of all levels, held both in person and online.
             </p>
         </div>
 
-        <nav class="menu-redes"> 
-            <a class="menu-redes__enlace" rel="noopener noreferrer" target="_blank" href="https://facebook.com/C%C3%B3digo-Con-Juan-103341632130628">
-                <span class="menu-redes__ocultar">Facebook</span>
+        <nav class="social-menu"> 
+            <a class="social-menu__link" rel="noopener noreferrer" target="_blank" href="https://facebook.com/C%C3%B3digo-Con-Juan-103341632130628">
+                <span class="social-menu__hidden">Facebook</span>
             </a> 
-            <a class="menu-redes__enlace" rel="noopener noreferrer" target="_blank" href="https://twitter.com/codigoconjuan">
-                <span class="menu-redes__ocultar">Twitter</span>
+            <a class="social-menu__link" rel="noopener noreferrer" target="_blank" href="https://twitter.com/codigoconjuan">
+                <span class="social-menu__hidden">Twitter</span>
             </a> 
-            <a class="menu-redes__enlace" rel="noopener noreferrer" target="_blank" href="https://youtube.com/codigoconjuan">
-                <span class="menu-redes__ocultar">YouTube</span>
+            <a class="social-menu__link" rel="noopener noreferrer" target="_blank" href="https://youtube.com/codigoconjuan">
+                <span class="social-menu__hidden">YouTube</span>
             </a> 
-            <a class="menu-redes__enlace" rel="noopener noreferrer" target="_blank" href="https://instagram.com/codigoconjuan">
-                <span class="menu-redes__ocultar">Instagram</span>
+            <a class="social-menu__link" rel="noopener noreferrer" target="_blank" href="https://instagram.com/codigoconjuan">
+                <span class="social-menu__hidden">Instagram</span>
             </a> 
-            <a class="menu-redes__enlace" rel="noopener noreferrer" target="_blank" href="https://tiktok.com/@codigoconjuan">
-                <span class="menu-redes__ocultar">Tiktok</span>
+            <a class="social-menu__link" rel="noopener noreferrer" target="_blank" href="https://tiktok.com/@codigoconjuan">
+                <span class="social-menu__hidden">TikTok</span>
             </a> 
-            <a class="menu-redes__enlace" rel="noopener noreferrer" target="_blank" href="https://github.com/codigoconjuan">
-                <span class="menu-redes__ocultar">Github</span>
+            <a class="social-menu__link" rel="noopener noreferrer" target="_blank" href="https://github.com/codigoconjuan">
+                <span class="social-menu__hidden">GitHub</span>
             </a>
         </nav>
     </div>

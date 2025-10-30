@@ -1,0 +1,26 @@
+// @use '../../base/variables' as v;
+// @use '../../base/mixins' as m;
+
+@use 'base/mixins' as m;
+@use 'base/variables' as v;
+
+.navbar {
+    background-color: v.$blue;
+
+    &__content {
+        @include m.container;
+        display: flex;
+        flex-direction: column;
+
+        @include m.desktop {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+
+    &__logo {
+        @include m.logo;
+        @include m.fluid-text(1rem, 3rem);
+    }
+}

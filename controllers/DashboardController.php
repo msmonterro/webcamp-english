@@ -2,38 +2,37 @@
 
 namespace Controllers;
 
-use Model\Evento;
-use Model\Registro;
-use Model\Usuario;
+use Model\Event;
+use Model\Registration;
+use Model\User;
 use MVC\Router;
 
 class DashboardController {
 
     public static function index(Router $router) {
 
-        // Obtener ultimos registros
-        $registros = Registro::get(5);
-        foreach($registros as $registro) {
-            $registro->usuario = Usuario::find($registro->usuario_id);
+        // Get the latest registrations
+        $registrations = Registration::get(5);
+        foreach($registrations as $registration) {
+            $registration->user = User::find($registration->user_id);
         }
 
-        // Calcular los ingresos
-        $virtuales = Registro::total('paquete_id', 2);
-        $presenciales = Registro::total('paquete_id', 1);
+        // Calculate income
+        $virtual = Registration::total('package_id', 2);
+        $in_person = Registration::total('package_id', 1);
 
-        $ingresos = ($virtuales * 46.41) + ($presenciales * 189.54);
+        $revenue = ($virtual * 46.41) + ($in_person * 189.54);
 
-        // Obtener eventos con más y menos lugares disponibles
-        $menos_disponibles = Evento::ordenarLimite('disponibles', 'ASC', 5);
-        $mas_disponibles = Evento::ordenarLimite('disponibles', 'DESC', 5);
-
+        // Get events with least and most availability
+        $least_available = Event::orderLimit('available', 'ASC', 5);
+        $most_available = Event::orderLimit('available', 'DESC', 5);
 
         $router->render('admin/dashboard/index', [
-            'titulo' => 'Administration Panel',
-            'registros' => $registros,
-            'ingresos' => $ingresos,
-            'menos_disponibles' => $menos_disponibles,
-            'mas_disponibles' => $mas_disponibles
+            'title' => 'Administration Panel',
+            'registrations' => $registrations,
+            'revenue' => $revenue,
+            'least_available' => $least_available,
+            'most_available' => $most_available
         ]);
     }
 }

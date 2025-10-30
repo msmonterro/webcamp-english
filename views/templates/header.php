@@ -1,43 +1,43 @@
 <header class="header">
-    <div class="header__contenedor">
-        <nav class="header__navegacion">
-             <?php if(is_auth()) { ?>
-                <a href="<?php echo is_admin() ? '/admin/dashboard' : '/finalizar-registro'; ?>" class="header__enlace">Admin</a>
+    <div class="header__container">
+        <nav class="header__navigation">
+            <?php if(is_auth()) { ?>
+                <a href="<?php echo is_admin() ? '/admin/dashboard' : '/complete-registration'; ?>" class="header__link">Admin</a>
                 <form method="POST" action="/logout" class="header__form">
                     <input type="submit" value="Log Out" class="header__submit">
                 </form>
             <?php } else { ?>
-                <a href="/registro" class="header__enlace">Register</a>
-                <a href="/login" class="header__enlace">Log In</a>
+                <a href="/register" class="header__link">Register</a>
+                <a href="/login" class="header__link">Log In</a>
             <?php } ?>
-        
         </nav>
 
-        <div class="header__contenido">
+        <div class="header__content">
             <a href="/">
                 <h1 class="header__logo">&#60;WebCamp /></h1>
             </a>
 
-            <p class="header__texto">October 5-6 - 2023</p>
-            <p class="header__texto header__texto--modalidad">Online - In-Person</p>
+            <p class="header__text">October 5–6, 2023</p>
+            <p class="header__text header__text--mode">Online – In Person</p>
 
-            <a href="/registro" class="header__boton">Buy Pass</a>
+            <a href="/register" class="header__button">Buy Pass</a>
         </div>
     </div>
 </header>
 
-<div class="barra">
-    <div class="barra__contenido">
+
+<div class="navbar">
+    <div class="navbar__content">
         <a href="/">
-            <h2 class="barra__logo">
+            <h2 class="navbar__logo">
                 &#60;WebCamp />
             </h2>
         </a>
-         <nav class="navegacion">
-            <a href="/devwebcamp" class="navegacion__enlace <?php echo pagina_actual('/devwebcamp') ? 'navegacion__enlace--actual' : ''; ?>">Event</a>
-            <a href="/paquetes" class="navegacion__enlace <?php echo pagina_actual('/paquetes') ? 'navegacion__enlace--actual' : ''; ?>">Packages</a>
-            <a href="/workshops-conferencias" class="navegacion__enlace <?php echo pagina_actual('/workshops-conferencias') ? 'navegacion__enlace--actual' : ''; ?>">Workshops / Conferences</a>
-            <a href="/registro" class="navegacion__enlace <?php echo pagina_actual('/registro') ? 'navegacion__enlace--actual' : ''; ?>">Buy Pass</a>
+        <nav class="navigation">
+            <a href="/devwebcamp" class="navigation__link <?php echo current_page('/devwebcamp') ? 'navigation__link--active' : ''; ?>">Event</a>
+            <a href="/packages" class="navigation__link <?php echo current_page('/packages') ? 'navigation__link--active' : ''; ?>">Packages</a>
+            <a href="/workshops-conferences" class="navigation__link <?php echo current_page('/workshops-conferences') ? 'navigation__link--active' : ''; ?>">Workshops / Conferences</a>
+            <a href="/register" class="navigation__link <?php echo current_page('/register') ? 'navigation__link--active' : ''; ?>">Buy Pass</a>
         </nav>
     </div>
 </div>

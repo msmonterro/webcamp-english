@@ -3,65 +3,55 @@
 namespace Controllers;
 
 use Classes\Email;
-use Model\Usuario;
+use Model\User;
 use MVC\Router;
 
 class AuthController {
     public static function login(Router $router) {
 
-        $alertas = [];
+        $alerts = [];
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-    
-            $usuario = new Usuario($_POST);
 
-            $alertas = $usuario->validarLogin();
+            $user = new User($_POST);
+            $alerts = $user->validateLogin();
             
-            if(empty($alertas)) {
-                // Verificar quel el usuario exista
-                $usuario = Usuario::where('email', $usuario->email);
-                // var_dump($usuario->admin);
-                // die(); // detiene la ejecución para que veas el resultado
+            if(empty($alerts)) {
+                // Check if user exists
+                $user = User::where('email', $user->email);
 
-                if(!$usuario || !$usuario->confirmado ) {
-                    Usuario::setAlerta('error', 'El Usuario No Existe o no esta confirmado');
+                if(!$user || !$user->confirmed ) {
+                    User::setAlert('error', 'User does not exist or is not confirmed');
                 } else {
-                    // El Usuario existe
-                    if( password_verify($_POST['password'], $usuario->password) ) {
+                    // User exists
+                    if(password_verify($_POST['password'], $user->password)) {
                         
-                        // Iniciar la sesión
+                        // Start session
                         session_start();    
-                        $_SESSION['id'] = $usuario->id;
-                        $_SESSION['nombre'] = $usuario->nombre;
-                        $_SESSION['apellido'] = $usuario->apellido;
-                        $_SESSION['email'] = $usuario->email;
-                        $_SESSION['admin'] = $usuario->admin ?? null;
+                        $_SESSION['id'] = $user->id;
+                        $_SESSION['first_name'] = $user->first_name;
+                        $_SESSION['last_name'] = $user->last_name;
+                        $_SESSION['email'] = $user->email;
+                        $_SESSION['admin'] = $user->admin ?? null;
 
-                        // // Convertir admin a entero
-                        // $usuario->admin = (int)$usuario->admin;
-                        // $_SESSION['admin'] = $usuario->admin;
-
-                        // Redirección 
-                        
-                        if($usuario->admin) {
+                        // Redirect
+                        if($user->admin) {
                             header('Location: /admin/dashboard');
                         } else {
-                            header('Location: /finalizar-registro');
+                            header('Location: /complete-registration');
                         }
-                        
                     } else {
-                        Usuario::setAlerta('error', 'Password Incorrecto');
+                        User::setAlert('error', 'Incorrect password');
                     }
                 }
             }
         }
 
-        $alertas = Usuario::getAlertas();
+        $alerts = User::getAlerts();
         
-        // Render a la vista 
         $router->render('auth/login', [
-            'titulo' => 'Log in',
-            'alertas' => $alertas
+            'title' => 'Log in',
+            'alerts' => $alerts
         ]);
     }
 
@@ -71,191 +61,145 @@ class AuthController {
             $_SESSION = [];
             header('Location: /');
         }
-       
     }
 
-    public static function registro(Router $router) {
-        $alertas = [];
-        $usuario = new Usuario;
+    public static function register(Router $router) {
+        $alerts = [];
+        $user = new User;
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $usuario->sincronizar($_POST);
-            
-            $alertas = $usuario->validar_cuenta();
+            $user->sync($_POST);
+            $alerts = $user->validateAccount();
 
-            if(empty($alertas)) {
-                $existeUsuario = Usuario::where('email', $usuario->email);
+            if(empty($alerts)) {
+                $existingUser = User::where('email', $user->email);
 
-                if($existeUsuario) {
-                    Usuario::setAlerta('error', 'El Usuario ya esta registrado');
-                    $alertas = Usuario::getAlertas();
+                if($existingUser) {
+                    User::setAlert('error', 'User is already registered');
+                    $alerts = User::getAlerts();
                 } else {
-                    // Hashear el password
-                    $usuario->hashPassword();
+                    $user->hashPassword();
+                    unset($user->password2);
+                    $user->createToken();
 
-                    // Eliminar password2
-                    unset($usuario->password2);
+                    $result = $user->save();
 
-                    // Generar el Token
-                    $usuario->crearToken();
+                    // Send confirmation email
+                    $email = new Email($user->email, $user->first_name, $user->token);
+                    $email->sendConfirmation();
 
-                    // Crear un nuevo usuario
-                    $resultado =  $usuario->guardar();
-
-                    // Enviar email
-                    $email = new Email($usuario->email, $usuario->nombre, $usuario->token);
-                    $email->enviarConfirmacion();
-                    
-
-                    if($resultado) {
-                        header('Location: /mensaje');
+                    if($result) {
+                        header('Location: /message');
                     }
                 }
             }
         }
 
-        // Render a la vista
-        $router->render('auth/registro', [
-            'titulo' => 'Create your Webcamp account',
-            'usuario' => $usuario, 
-            'alertas' => $alertas
+        $router->render('auth/register', [
+            'title' => 'Create your Webcamp account',
+            'user' => $user, 
+            'alerts' => $alerts
         ]);
     }
 
-    public static function olvide(Router $router) {
-        $alertas = [];
+    public static function forgot(Router $router) {
+        $alerts = [];
         
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $usuario = new Usuario($_POST);
-            $alertas = $usuario->validarEmail();
+            $user = new User($_POST);
+            $alerts = $user->validateEmail();
 
-            if(empty($alertas)) {
-                // Buscar el usuario
-                $usuario = Usuario::where('email', $usuario->email);
+            if(empty($alerts)) {
+                $user = User::where('email', $user->email);
 
-                if($usuario && $usuario->confirmado) {
+                if($user && $user->confirmed) {
 
-                    // Generar un nuevo token
-                    $usuario->crearToken();
-                    unset($usuario->password2);
+                    $user->createToken();
+                    unset($user->password2);
+                    $user->save();
 
-                    // Actualizar el usuario
-                    $usuario->guardar();
+                    $email = new Email($user->email, $user->first_name, $user->token);
+                    $email->sendInstructions();
 
-                    // Enviar el email
-                    $email = new Email( $usuario->email, $usuario->nombre, $usuario->token );
-                    $email->enviarInstrucciones();
-
-
-                    // Imprimir la alerta
-                    // Usuario::setAlerta('exito', 'Hemos enviado las instrucciones a tu email');
-
-                    $alertas['exito'][] = 'Hemos enviado las instrucciones a tu email';
+                    $alerts['success'][] = 'We have sent the instructions to your email';
                 } else {
-                 
-                    // Usuario::setAlerta('error', 'El Usuario no existe o no esta confirmado');
-
-                    $alertas['error'][] = 'El Usuario no existe o no esta confirmado';
+                    $alerts['error'][] = 'User does not exist or is not confirmed';
                 }
             }
         }
 
-        // Muestra la vista
-        $router->render('auth/olvide', [
-            'titulo' => 'Forgot my Password',
-            'alertas' => $alertas
+        $router->render('auth/forgot', [
+            'title' => 'Forgot my Password',
+            'alerts' => $alerts
         ]);
     }
 
-    public static function reestablecer(Router $router) {
+    public static function reset(Router $router) {
 
         $token = s($_GET['token']);
-
-        $token_valido = true;
+        $token_valid = true;
 
         if(!$token) header('Location: /');
 
-        // Identificar el usuario con este token
-        $usuario = Usuario::where('token', $token);
+        $user = User::where('token', $token);
 
-        if(empty($usuario)) {
-            Usuario::setAlerta('error', 'Token No Válido, intenta de nuevo');
-            $token_valido = false;
+        if(empty($user)) {
+            User::setAlert('error', 'Invalid Token, please try again');
+            $token_valid = false;
         }
 
-
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $user->sync($_POST);
+            $alerts = $user->validatePassword();
 
-            // Añadir el nuevo password
-            $usuario->sincronizar($_POST);
+            if(empty($alerts)) {
+                $user->hashPassword();
+                $user->token = null;
 
-            // Validar el password
-            $alertas = $usuario->validarPassword();
+                $result = $user->save();
 
-            if(empty($alertas)) {
-                // Hashear el nuevo password
-                $usuario->hashPassword();
-
-                // Eliminar el Token
-                $usuario->token = null;
-
-                // Guardar el usuario en la BD
-                $resultado = $usuario->guardar();
-
-                // Redireccionar
-                if($resultado) {
+                if($result) {
                     header('Location: /login');
                 }
             }
         }
 
-        $alertas = Usuario::getAlertas();
+        $alerts = User::getAlerts();
         
-        // Muestra la vista
-        $router->render('auth/reestablecer', [
-            'titulo' => 'Reset Password',
-            'alertas' => $alertas,
-            'token_valido' => $token_valido
+        $router->render('auth/reset', [
+            'title' => 'Reset Password',
+            'alerts' => $alerts,
+            'token_valid' => $token_valid
         ]);
     }
 
-    public static function mensaje(Router $router) {
-
-        $router->render('auth/mensaje', [
-            'titulo' => 'Account Created Successfully'
+    public static function message(Router $router) {
+        $router->render('auth/message', [
+            'title' => 'Account Created Successfully'
         ]);
     }
 
-    public static function confirmar(Router $router) {
-        
+    public static function confirm(Router $router) {
         $token = s($_GET['token']);
-
         if(!$token) header('Location: /');
 
-        // Encontrar al usuario con este token
-        $usuario = Usuario::where('token', $token);
+        $user = User::where('token', $token);
 
-        if(empty($usuario)) {
-            // No se encontró un usuario con ese token
-            Usuario::setAlerta('error', 'Token No Válido');
+        if(empty($user)) {
+            User::setAlert('error', 'Invalid Token');
         } else {
-            // Confirmar la cuenta
-            $usuario->confirmado = 1;
-            $usuario->token = '';
-            unset($usuario->password2);
-            
-            // Guardar en la BD
-            $usuario->guardar();
+            $user->confirmed = 1;
+            $user->token = '';
+            unset($user->password2);
+            $user->save();
 
-            Usuario::setAlerta('exito', 'Cuenta Comprobada Correctamente');
+            User::setAlert('success', 'Account successfully verified');
         }
 
-     
-
-        $router->render('auth/confirmar', [
-            'titulo' => 'Confirm your Webcamp account',
-            'alertas' => Usuario::getAlertas()
+        $router->render('auth/confirm', [
+            'title' => 'Confirm your Webcamp account',
+            'alerts' => User::getAlerts()
         ]);
     }
 }

@@ -17,64 +17,39 @@ class Router
         $this->postRoutes[$url] = $fn;
     }
 
-    public function comprobarRutas()
+    public function checkRoutes()
     {
-
-        // $url_actual = $_SERVER['PATH_INFO'] ?? '/';
-        $url_actual = strtok($_SERVER['REQUEST_URI'],'?') ?? '/';
+        // $currentUrl = $_SERVER['PATH_INFO'] ?? '/';
+        $currentUrl = strtok($_SERVER['REQUEST_URI'], '?') ?? '/';
         $method = $_SERVER['REQUEST_METHOD'];
 
         if ($method === 'GET') {
-            $fn = $this->getRoutes[$url_actual] ?? null;
+            $fn = $this->getRoutes[$currentUrl] ?? null;
         } else {
-            $fn = $this->postRoutes[$url_actual] ?? null;
+            $fn = $this->postRoutes[$currentUrl] ?? null;
         }
 
-        if ( $fn ) {
+        if ($fn) {
             call_user_func($fn, $this);
         } else {
             header('Location: /404');
         }
     }
 
-    // public function render($view, $datos = [])
-    // {
-    //     foreach ($datos as $key => $value) {
-    //         $$key = $value; 
-    //     }
-
-    //     ob_start(); 
-    //     include_once __DIR__ . "/views/$view.php";
-    //     $contenido = ob_get_clean();
-
-    //     // Solo un layout, según la URL
-    //     $url_actual = $_SERVER['PATH_INFO'] ?? '/';
-    //     if(str_contains($url_actual, '/admin')) {
-    //         include_once __DIR__ . '/views/admin-layout.php';
-    //     } else {
-    //         include_once __DIR__ . '/views/layout.php';
-    //     }
-    // }
-
-
-    public function render($view, $datos = [])
+    public function render($view, $data = [])
     {
-        foreach ($datos as $key => $value) {
-            $$key = $value; 
+        foreach ($data as $key => $value) {
+            $$key = $value;
         }
 
-        ob_start(); 
-
+        ob_start();
         include_once __DIR__ . "/views/$view.php";
+        $content = ob_get_clean(); // Clean the output buffer
 
-        $contenido = ob_get_clean(); // Limpia el Buffer
+        // Use the proper layout according to the URL
+        $currentUrl = $_SERVER['PATH_INFO'] ?? '/';
 
-        // include_once __DIR__ . '/views/layout.php';
-
-         // Utilizar el Layout de acuerdo a la URL
-        $url_actual = $_SERVER['PATH_INFO'] ?? '/';
-
-        if(str_contains($url_actual, '/admin')) {
+        if (str_contains($currentUrl, '/admin')) {
             include_once __DIR__ . '/views/admin-layout.php';
         } else {
             include_once __DIR__ . '/views/layout.php';

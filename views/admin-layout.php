@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebCamp - <?php echo $titulo; ?></title>
+    <title>WebCamp - <?php echo $title; ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
@@ -11,25 +11,25 @@
     <link rel="stylesheet" href="/build/css/app.css">
 </head>
 <body class="dashboard">
-        <?php 
-            include_once __DIR__ .'/templates/admin-header.php';
+    <?php 
+        include_once __DIR__ . '/templates/admin-header.php';
+    ?>
+    <div class="dashboard__grid">
+        <?php
+            include_once __DIR__ . '/templates/admin-sidebar.php';  
         ?>
-        <div class="dashboard__grid">
-            <?php
-                include_once __DIR__ .'/templates/admin-sidebar.php';  
-            ?>
 
-            <main class="dashboard__contenido">
-                <?php 
-                    echo $contenido; 
-                ?> 
-            </main>
-        </div>
+        <main class="dashboard__content">
+            <?php 
+                echo $content; 
+            ?> 
+        </main>
+    </div>
 
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"
+
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"
     integrity="sha512-Y51n9mtKTVBh3Jbx5pZSJNDDMyY+yGe77DGtBPzRlgsf/YLCh13kSZ3JmfHGzYFCmOndraf0sQgfM654b7dJ3w=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-     <script src="/build/js/main.min.js" defer></script>
+    <script src="/build/js/main.min.js" defer></script>
 </body>
 </html>

@@ -1,92 +1,89 @@
 <?php 
 
-use Controllers\APIPonentes;
+use Controllers\APISpeakers;
 
-
-// Al inicio de index.php
+// At the beginning of index.php
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
-
 
 require_once __DIR__ . '/../includes/app.php';
 
 use MVC\Router;
 use Controllers\AuthController;
 use Controllers\DashboardController;
-use Controllers\PonentesController;
-use Controllers\EventosController;
-use Controllers\RegistradosController;
-use Controllers\RegalosController;
-use Controllers\APIEventos;
-use Controllers\PaginasController;
-use Controllers\RegistroController;
-use Controllers\APIRegalos;
-
+use Controllers\SpeakersController;
+use Controllers\EventsController;
+use Controllers\RegisteredController;
+use Controllers\GiftsController;
+use Controllers\APIEvents;
+use Controllers\PagesController;
+use Controllers\RegisterController;
+use Controllers\APIGifts;
 
 $router = new Router();
 
-
-// Login
+// Auth
 $router->get('/login', [AuthController::class, 'login']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
 
-// Crear Cuenta
-$router->get('/registro', [AuthController::class, 'registro']);
-$router->post('/registro', [AuthController::class, 'registro']);
+// Create account
+$router->get('/register', [AuthController::class, 'register']);
+$router->post('/register', [AuthController::class, 'register']);
 
-// Formulario de olvide mi password
-$router->get('/olvide', [AuthController::class, 'olvide']);
-$router->post('/olvide', [AuthController::class, 'olvide']);
+// Forgot password form
+$router->get('/forgot', [AuthController::class, 'forgot']);
+$router->post('/forgot', [AuthController::class, 'forgot']);
 
-// Colocar el nuevo password
-$router->get('/reestablecer', [AuthController::class, 'reestablecer']);
-$router->post('/reestablecer', [AuthController::class, 'reestablecer']);
+// Set new password
+$router->get('/reset', [AuthController::class, 'reset']);
+$router->post('/reset', [AuthController::class, 'reset']);
 
-// Confirmación de Cuenta
-$router->get('/mensaje', [AuthController::class, 'mensaje']);
-$router->get('/confirmar-cuenta', [AuthController::class, 'confirmar']);
+// Account confirmation
+$router->get('/message', [AuthController::class, 'message']);
+$router->get('/confirm-account', [AuthController::class, 'confirm']);
 
-// Area de administración
+// Admin area
 $router->get('/admin/dashboard', [DashboardController::class, 'index']);
 
-$router->get('/admin/ponentes', [PonentesController::class, 'index']);
-$router->get('/admin/ponentes/crear', [PonentesController::class, 'crear']);
-$router->post('/admin/ponentes/crear', [PonentesController::class, 'crear']);
-$router->get('/admin/ponentes/editar', [PonentesController::class, 'editar']);
-$router->post('/admin/ponentes/editar', [PonentesController::class, 'editar']);
-$router->post('/admin/ponentes/eliminar', [PonentesController::class, 'eliminar']);
+$router->get('/admin/speakers', [SpeakersController::class, 'index']);
+$router->get('/admin/speakers/create', [SpeakersController::class, 'create']);
+$router->post('/admin/speakers/create', [SpeakersController::class, 'create']);
+$router->get('/admin/speakers/edit', [SpeakersController::class, 'edit']);
+$router->post('/admin/speakers/edit', [SpeakersController::class, 'edit']);
+$router->post('/admin/speakers/delete', [SpeakersController::class, 'delete']);
 
-$router->get('/admin/eventos', [EventosController::class, 'index']);
-$router->get('/admin/eventos/crear', [EventosController::class, 'crear']);
-$router->post('/admin/eventos/crear', [EventosController::class, 'crear']);
-$router->get('/admin/eventos/editar', [EventosController::class, 'editar']);
-$router->post('/admin/eventos/editar', [EventosController::class, 'editar']);
-$router->post('/admin/eventos/eliminar', [EventosController::class, 'eliminar']);
+$router->get('/admin/events', [EventsController::class, 'index']);
+$router->get('/admin/events/create', [EventsController::class, 'create']);
+$router->post('/admin/events/create', [EventsController::class, 'create']);
+$router->get('/admin/events/edit', [EventsController::class, 'edit']);
+$router->post('/admin/events/edit', [EventsController::class, 'edit']);
+$router->post('/admin/events/delete', [EventsController::class, 'delete']);
 
-$router->get('/api/eventos-horario', [APIEventos::class, 'index']);
-$router->get('/api/ponentes', [APIPonentes::class, 'index']);
-$router->get('/api/ponente', [APIPonentes::class, 'ponente']);
-$router->get('/api/regalos', [APIRegalos::class, 'index']);
+// API routes
+$router->get('/api/events', [APIEvents::class, 'index']);
+$router->get('/api/speakers', [APISpeakers::class, 'index']);
+$router->get('/api/speaker', [APISpeakers::class, 'speaker']);
+$router->get('/api/gifts', [APIGifts::class, 'index']);
 
-$router->get('/admin/registrados', [RegistradosController::class, 'index']);
+$router->get('/admin/registered', [RegisteredController::class, 'index']);
+$router->get('/admin/gifts', [GiftsController::class, 'index']);
 
-$router->get('/admin/regalos', [RegalosController::class, 'index']);
+// User registration
+$router->get('/complete-registration', [RegisterController::class, 'create']);
+$router->post('/complete-registration/free', [RegisterController::class, 'free']);
+$router->post('/complete-registration/pay', [RegisterController::class, 'pay']);
+$router->get('/complete-registration/workshops', [RegisterController::class, 'workshops']);
+$router->post('/complete-registration/workshops', [RegisterController::class, 'workshops']);
 
-// Registro de Usuarios
-$router->get('/finalizar-registro', [RegistroController::class, 'crear']);
-$router->post('/finalizar-registro/gratis', [RegistroController::class, 'gratis']);
-$router->post('/finalizar-registro/pagar', [RegistroController::class, 'pagar']);
-$router->get('/finalizar-registro/conferencias', [RegistroController::class, 'conferencias']);
-$router->post('/finalizar-registro/conferencias', [RegistroController::class, 'conferencias']);
+// Virtual ticket
+$router->get('/ticket', [RegisterController::class, 'ticket']);
 
-// Boleto virtual
-$router->get('/boleto', [RegistroController::class, 'boleto']);
+// Public area
+$router->get('/', [PagesController::class, 'index']);
+$router->get('/devwebcamp', [PagesController::class, 'event']);
+$router->get('/packages', [PagesController::class, 'packages']);
+$router->get('/workshops-conferences', [PagesController::class, 'conferences']);
+$router->get('/404', [PagesController::class, 'error']);
 
-// Área Pública
-$router->get('/', [PaginasController::class, 'index']);
-$router->get('/devwebcamp', [PaginasController::class, 'evento']);
-$router->get('/paquetes', [PaginasController::class, 'paquetes']);
-$router->get('/workshops-conferencias', [PaginasController::class, 'conferencias']);
-$router->get('/404', [PaginasController::class, 'error']);
-
-$router->comprobarRutas();
+// Execute router
+$router->checkRoutes();
